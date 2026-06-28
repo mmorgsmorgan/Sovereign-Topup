@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign Topup — Fund Your ritualized Agents</title>
+  <meta name="description" content="Connect your wallet and fund your Ritual sovereign agents with RITUAL tokens. Simple, fast, on-chain." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="url(#grad)" stroke-width="2.5"/>
+            <circle cx="14" cy="14" r="5" fill="url(#grad)"/>
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="28" y2="28">
+              <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/>
+            </linearGradient></defs>
+          </svg>
+        </div>
+        <span class="logo-text">Sovereign Topup</span>
+      </div>
+      <button id="connectBtn" class="btn-connect" onclick="connectWallet()">
+        <span class="btn-dot"></span>
+        <span id="connectText">Connect Wallet</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">Ritual Chain • Testnet</div>
+      <h1>Fund Your<br/><span class="gradient-text">ritualized Agents</span></h1>
+      <p class="hero-sub">Connect your wallet, enter your agent address, and deposit RITUAL tokens to keep your agents running.</p>
+    </section>
+
+    <!-- Connected wallet info -->
+    <div id="walletInfo" class="wallet-info hidden">
+      <div class="wallet-card">
+        <div class="wallet-label">Connected Wallet</div>
+        <div class="wallet-address" id="walletAddress">0x...</div>
+        <div class="wallet-balance">
+          Balance: <span id="walletBalance" class="balance-value">—</span> RITUAL
+        </div>
+      </div>
+    </div>
+
+    <!-- Funder Card -->
+    <div class="funder-card">
+      <div class="card-header">
+        <h2>Fund Agent</h2>
+        <p>Deposit RITUAL into your agent's wallet via the RitualWallet contract</p>
+      </div>
+
+      <!-- Agent Address Input -->
+      <div class="input-group">
+        <label for="agentAddress">Agent Contract Address</label>
+        <div class="input-wrapper">
+          <input type="text" id="agentAddress" placeholder="0x..." spellcheck="false" autocomplete="off" oninput="onAgentAddressChange()" />
+          <div class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Status -->
+      <div id="agentStatus" class="agent-status hidden">
+        <div class="status-row">
+          <span class="status-label">Agent Balance</span>
+          <span class="status-value" id="agentBalance">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Configured</span>
+          <span class="status-value" id="agentConfigured">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Wake Mode</span>
+          <span class="status-value" id="agentWakeMode">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Est. Wakes Left</span>
+          <span class="status-value" id="agentWakesLeft">—</span>
+        </div>
+      </div>
+
+      <!-- Amount Input -->
+      <div class="input-group">
+        <label for="fundAmount">Amount (RITUAL)</label>
+        <div class="input-wrapper">
+          <input type="number" id="fundAmount" placeholder="2.5" step="0.1" min="0.01" value="2.5" />
+          <div class="quick-amounts">
+            <button class="quick-btn" onclick="setAmount(0.5)">0.5</button>
+            <button class="quick-btn" onclick="setAmount(1)">1</button>
+            <button class="quick-btn active" onclick="setAmount(2.5)">2.5</button>
+            <button class="quick-btn" onclick="setAmount(5)">5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lock Blocks -->
+      <div class="input-group">
+        <label for="lockBlocks">Lock Duration (blocks)</label>
+        <div class="input-wrapper">
+          <input type="number" id="lockBlocks" value="100000" min="1000" step="1000" />
+          <span class="input-hint">~100k blocks ≈ 4 days</span>
+        </div>
+        <div style="margin-top: 10px; padding: 10px 12px; background: rgba(139,92,246,0.05); border-left: 2px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.75rem; color: var(--text-dim); line-height: 1.4;">
+          <strong>Why lock funds?</strong> This ensures your deposited RITUAL can <em>only</em> be spent by the agent to pay for its AI tasks. It prevents the agent's owner from withdrawing your donation, guaranteeing it keeps the agent alive!
+        </div>
+      </div>
+
+      <!-- Fund Button -->
+      <button id="fundBtn" class="btn-fund" onclick="fundAgent()" disabled>
+        <span id="fundBtnText">Connect Wallet First</span>
+        <div id="fundSpinner" class="spinner hidden"></div>
+      </button>
+
+      <!-- TX Result -->
+      <div id="txResult" class="tx-result hidden">
+        <div class="tx-icon">✅</div>
+        <div class="tx-message" id="txMessage">Transaction submitted!</div>
+        <a id="txLink" href="#" target="_blank" class="tx-link">View on Explorer →</a>
+      </div>
+
+      <!-- Error -->
+      <div id="txError" class="tx-error hidden">
+        <div class="tx-icon">❌</div>
+        <div class="tx-message" id="txErrorMessage">Error</div>
+      </div>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+        </div>
+        <h3>Cost Per Wake</h3>
+        <p>~0.015 RITUAL per heartbeat execution on-chain</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Wake Frequency</h3>
+        <p>Every ~2000 blocks (~12 minutes between heartbeats)</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+        </div>
+        <h3>Monthly Estimate</h3>
+        <p>~5.4 RITUAL per agent for 30 days of operation</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>Ritual Chain Testnet (Chain ID: 1979) • RitualWallet: <span class="mono">0x532F...3948</span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
