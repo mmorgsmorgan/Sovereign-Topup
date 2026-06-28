@@ -74,7 +74,7 @@ async function connectWallet() {
         els.connectText.innerText = "Connecting...";
         
         await loadEthers();
-        provider = new ethers.providers.Web3Provider(window.ethereum);
+        provider = new ethers.providers.Web3Provider(window.ethereum, "any");
         
         // Request accounts
         await provider.send("eth_requestAccounts", []);
@@ -113,7 +113,7 @@ async function connectWallet() {
                 }
             }
             // Re-initialize provider after network switch
-            provider = new ethers.providers.Web3Provider(window.ethereum);
+            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
             signer = provider.getSigner();
         }
 
